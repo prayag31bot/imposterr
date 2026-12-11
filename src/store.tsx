@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DEFAULT } from './data';
 import { newRound, remaining } from './game/engine';
 import { billing } from './billing';
+import { DEVELOPER_PREMIUM_OVERRIDE, hasPremiumAccess } from './buildConfig';
 import type { Outcome, Round, Settings } from './types';
 
 const KEY = 'imposter.v1';
@@ -23,24 +24,26 @@ function sanitize(d: any): Settings {
 
 export function Provider({ children }: any) {
   const [s, setS] = useState<Settings>(DEFAULT);
-  const [premium, setPremium] = useState(false);
+  // No entitlement verifier exists yet. Purchase completion alone is not verification.
+  const verifiedPremiumEntitlement = false;
+  const premium = hasPremiumAccess(DEVELOPER_PREMIUM_OVERRIDE, verifiedPremiumEntitlement);
   const [stack, setStack] = useState<string[]>(['home']);
   const [round, setRound] = useState<Round | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [timer, setTimer] = useState(NO_TIMER);
   const [ready, setReady] = useState(false);
-  const last = useRef<string>();
+  const last = useRef<string | undefined>(undefined);
   const endAt = useRef(0);
   const sRef = useRef(s); sRef.current = s;
   const guarding = useRef(false);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
-      .then((v) => { if (v) { const d = JSON.parse(v); setS(sanitize(d.s)); setPremium(!!d.premium); } })
+      .then((v) => { if (v) { const d = JSON.parse(v); setS(sanitize(d.s)); } })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
-  useEffect(() => { if (ready) AsyncStorage.setItem(KEY, JSON.stringify({ s, premium })).catch(() => {}); }, [s, premium, ready]);
+  useEffect(() => { if (ready) AsyncStorage.setItem(KEY, JSON.stringify({ s })).catch(() => {}); }, [s, ready]);
 
   // The timer lives here (not in the Vote screen) so it survives visiting Accuse / Final Guess and coming back.
   useEffect(() => {
@@ -94,6 +97,10 @@ export function Provider({ children }: any) {
     return () => h.remove();
   }, [stack, back]);
 
-  const unlock = async () => { const ok = await billing.purchase(); if (ok) setPremium(true); return ok; };
-  return <Ctx.Provider value={{ s, set, premium, setPremium, unlock, round, outcome, timer, start, beginVote, stopTimer, finish, confirmEnd, stack, setStack, go, back, ready }}>{children}</Ctx.Provider>;
+  const unlock = async () => {
+    await billing.purchase();
+    // Future billing must verify entitlement before granting access.
+    return verifiedPremiumEntitlement;
+  };
+  return <Ctx.Provider value={{ s, set, premium, unlock, round, outcome, timer, start, beginVote, stopTimer, finish, confirmEnd, stack, setStack, go, back, ready }}>{children}</Ctx.Provider>;
 }

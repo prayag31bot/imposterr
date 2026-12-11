@@ -8,6 +8,14 @@
     "test": "sh tests/run.sh"
   },
   "dependencies": {
-    "expo": "~57.0.0"
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~57.0.0",
+    "react": "19.2.3",
+    "react-native": "0.86.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.4",
+    "babel-preset-expo": "~57.0.0",
+    "typescript": "~6.0.3"
   }
 }

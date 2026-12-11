@@ -1,1 +1,23 @@
-{"expo":{"name":"Who Is The Imposter","slug":"who-is-the-imposter","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"dark","android":{"package":"com.yourname.imposter"}}}
+{
+  "expo": {
+    "name": "Who Is The Imposter",
+    "slug": "who-is-the-imposter",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.yourname.imposter",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon-foreground.png",
+        "backgroundColor": "#000000"
+      }
+    },
+    "icon": "./assets/launcher-icon.png",
+    "extra": {
+      "eas": {
+        "projectId": "2e2e2c11-9444-47a1-8ab7-4d5164488479"
+      }
+    },
+    "owner": "prayagbuilds"
+  }
+}

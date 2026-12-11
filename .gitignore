@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+build/
+android/
+ios/
+.env
+.env.*
+*.jks
+*.keystore
+credentials.json
+npm-debug.log*
+*.tsbuildinfo

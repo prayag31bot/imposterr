@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, AppState, FlatList, Modal, Pressable, ScrollView, Switch, TextInput, Vibration, View } from 'react-native';
 import { useApp } from '../store';
 import { CATS } from '../data';
+import { DEVELOPER_PREMIUM_OVERRIDE } from '../buildConfig';
 import { fmtTime, maxImposters, nameTaken, nextPlayerName, speakingOrder } from '../game/engine';
 import { Btn, C, Card, Icon, Pop, Screen, T } from '../ui';
 import { Accuse, Guess, Info } from './extra';
@@ -30,6 +31,7 @@ function Home() {
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
         <T style={{ flex: 1, textAlign: 'center' }} size={84}>🥷</T><T style={{ flex: 1, textAlign: 'center' }} size={84}>🕵️</T>
       </View>
+      {DEVELOPER_PREMIUM_OVERRIDE && <T size={11} color={C.gold} style={{ textAlign: 'center', marginBottom: 8 }}>DEVELOPER BUILD</T>}
       <T size={18} style={{ textAlign: 'center', marginBottom: 16 }}>Party Game for 3+ Players</T>
       <View style={{ gap: 12, paddingHorizontal: 24 }}>
         <Btn t="NEW GAME" onPress={() => go('setup')} /><Btn t="CATEGORY" onPress={() => go('cats')} /><Btn t="HOW TO PLAY" onPress={() => go('how')} />
@@ -77,7 +79,7 @@ function Cats() {
     set({ cats: on ? s.cats.filter((x: string) => x !== c.id) : [...s.cats, c.id] });
   };
   const buy = async () => {
-    if (!(await unlock())) Alert.alert('Purchases not connected', 'Google Play Billing is not set up yet. Use Settings > Premium test mode to try premium packs.');
+    if (!(await unlock())) Alert.alert('Purchases not connected', 'Subscriptions are not available yet. Premium requires a verified subscription.');
   };
   return (
     <Screen>
@@ -344,7 +346,7 @@ function Result() {
 }
 
 function SettingsScreen() {
-  const { s, set, premium, setPremium, go } = useApp();
+  const { s, set, go } = useApp();
   return (
     <Screen>
       <Head title="Settings" />
@@ -353,7 +355,6 @@ function SettingsScreen() {
           <Row label="Vibration" v={s.vibration} on={(v: boolean) => set({ vibration: v })} />
           <Row label="Animations" v={s.animations} on={(v: boolean) => set({ animations: v })} />
           <Row label="Wrong accusation gives imposter a final guess (Word Game)" v={s.wrongRule === 'guess'} on={(v: boolean) => set({ wrongRule: v ? 'guess' : 'imposter' })} />
-          <Row label="Premium test mode (no payment)" v={premium} on={setPremium} />
         </Card>
         <Btn t="How to Play" onPress={() => go('how')} />
         <Btn t="About, Privacy & Terms" onPress={() => go('info')} />
